@@ -478,4 +478,32 @@ describe('relative Duration rounding and totaling past 2^53 sub-second units', (
         .toString(),
     ).toBe('PT378997257.000002112S')
   })
+
+  it('Duration#total in microseconds is the nearest double', () => {
+    // The exact total is 578035505460104000.11 microseconds
+    expect(
+      Temporal.Duration.from({
+        years: 18317,
+        weeks: 11,
+        hours: 40,
+        minutes: 131,
+        milliseconds: 104,
+        nanoseconds: 110,
+      }).total({ unit: 'microseconds', relativeTo: '1906-08-23' }),
+    ).toBe(578035505460104100)
+  })
+
+  it('Duration#total in milliseconds from the minimum instant', () => {
+    // The exact total is 9007199254740993.1 milliseconds
+    expect(
+      Temporal.Duration.from({
+        seconds: 9007199254740,
+        milliseconds: 993,
+        microseconds: 100,
+      }).total({
+        unit: 'milliseconds',
+        relativeTo: '-271821-04-20T00:00[UTC]',
+      }),
+    ).toBe(9007199254740994)
+  })
 })

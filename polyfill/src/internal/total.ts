@@ -59,10 +59,16 @@ export function totalDuration<RA>(
     return 0
   }
 
+  // Balance sub-second units only up to seconds. Duration fields are float64,
+  // and a valid time duration is under 2^53 seconds, so a seconds field is
+  // always exact, but one huge millisecond, microsecond or nanosecond field
+  // would lose digits. totalDayTimeDuration then divides the exact
+  // day-and-time sum (the spec's TotalTimeDuration). Seconds and larger units
+  // balance as before.
   const [balancedDuration, endEpochNano, relativeOps] = spanRelativeDuration(
     relativeToSlots,
     slots,
-    totalUnit,
+    Math.max(totalUnit, Unit.Second),
   )
 
   if (isUniformUnit(totalUnit, isZoned)) {
