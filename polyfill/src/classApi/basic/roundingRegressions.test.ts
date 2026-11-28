@@ -453,6 +453,26 @@ describe('Duration#total rounding once', () => {
   })
 })
 
+// Native Temporal in Node 26.13.1 gets this wrong, giving P1M1W
+// (tc39/proposal-temporal#3316). test262 has the same cases in its
+// exact-multiple-of-larger-unit tests.
+describe('rounding up an exact multiple of a larger unit', () => {
+  it.each(['ceil', 'halfExpand', 'trunc'] as const)(
+    'does not add a week to an exact month with %s',
+    (roundingMode) => {
+      expect(
+        Temporal.ZonedDateTime.from('2012-01-01T12:00[UTC]')
+          .until('2012-02-01T12:00[UTC]', {
+            largestUnit: 'months',
+            smallestUnit: 'weeks',
+            roundingMode,
+          })
+          .toString(),
+      ).toBe('P1M')
+    },
+  )
+})
+
 // Duration fields are float64, so a total past 2^53 in a sub-second unit can't
 // be held exactly in one field. Rounding and totaling must work from the exact
 // total and convert only at the end. Found by the differential fuzz.

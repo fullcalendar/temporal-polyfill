@@ -141,6 +141,11 @@ intra-doc navigation, where in-page `#anchor` links are expected.
 Please add a healthy amount of comments to the code. With this temporal stuff,
 small portions of code can back be packed with a lot of meaning.
 
+When code implements a spec abstract operation, name the operation in a
+comment, e.g. "(the spec's DateDurationDays)", so a reader can go from the code
+to the spec and back by searching for the name. Keep our own identifier names
+as they are (see Naming Conventions); the spec name goes in the comment only.
+
 
 ## Bundle Size
 
@@ -199,6 +204,19 @@ to bottom by highest-level abstraction to lowest-level utility, so callers sit
 above their callees. When adding a function, put it in the group whose header
 describes it, next to its closest sibling, and update the header if the group's
 description no longer fits.
+
+
+## Helper Contracts
+
+[polyfill/CONTRACTS.md](polyfill/CONTRACTS.md) records what each caller of a
+shared internal helper needs from it, with a witness test for each row. Read the
+relevant rows before merging helpers, moving an early return, shortcut or range
+check into or out of a shared helper, or pointing a new caller at an existing
+helper. Run the witnesses, and add a row and witness when a caller gains a new
+need.
+
+Reviews of changes to these helpers (including the adversarial Sol or Astra
+pass) should check the change against the rows it touches.
 
 
 ## Naming Conventions
