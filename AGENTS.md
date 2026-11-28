@@ -109,6 +109,22 @@ of treating the whole bucket as one opaque change.
   differences unless the fix is easy, local, and not a broad compatibility shim.
 
 
+## Differential Fuzz
+
+`pnpm run fuzz` (from `polyfill`, after `pnpm run build`) compares the forced
+shim with native Temporal on random cases, and checks leap-month calendar
+differences against a spec-loop oracle. It reruns itself under
+`FUZZ_NODE_VERSION` (default: the Node 26 version CI uses). It prints a replay
+command (`--seed S --case generator:index`) for the first 20 mismatches; `--out`
+writes them all. CI runs a fixed seed on the Node 26 job, and
+`.github/workflows/fuzz.yml` runs random seeds weekly.
+
+A mismatch is either a shim bug, to fix, or a native bug. Before calling it a
+native bug, confirm it against the spec. Confirmed native bugs get a narrow
+entry in `polyfill/scripts/fuzz-native-skips.js`, limited to the Node versions
+that have them.
+
+
 ## Documentation / READMEs
 
 When prose in one README mentions another package or topic that has its own

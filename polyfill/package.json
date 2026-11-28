@@ -40,6 +40,7 @@
     "vitest:dev": "vitest dev",
     "vitest:debug": "vitest run --no-isolate --no-file-parallelism --test-timeout 3600000",
     "test262": "./scripts/test262.js",
+    "fuzz": "./scripts/fuzz.js",
     "clean": "./scripts/clean.js --tsc",
     "size": "pnpm run minify && ./scripts/size.js",
     "size:snapshot": "pnpm run minify && node ./scripts/size-snapshot.js",

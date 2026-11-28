@@ -28,6 +28,7 @@ jobs:
             MINIFIER: swc
           - TEST_NODE_VERSION: 26.13.1
             TEST262_BASIC_SKIP: 1
+            FUZZ: 1
 
     steps:
       - name: Checkout
@@ -62,6 +63,15 @@ jobs:
         env:
           MINIFIER: ${{ matrix.MINIFIER }}
         run: cd polyfill && pnpm run minify
+
+      # Compares the shim with native Temporal on a fixed seed, so a failure
+      # here always reproduces. fuzz.yml runs longer random seeds on a schedule
+      - name: Fuzz
+        if: matrix.FUZZ
+        run: >
+          cd polyfill &&
+          FUZZ_NODE_VERSION=${{ matrix.TEST_NODE_VERSION }}
+          pnpm run fuzz --seed 1 --count 300
 
       # temporal-polyfill vitest requires temporal-utils to be built
       - name: Vitest
