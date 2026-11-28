@@ -166,23 +166,41 @@ export function roundDuration<RA>(
     return slots
   }
 
+  // Balance sub-second largest units only up to seconds. Duration fields are
+  // float64, and a valid time duration is under 2^53 seconds, so a seconds
+  // field is always exact, but one huge millisecond, microsecond or nanosecond
+  // field would lose digits before rounding.
   const [balancedDuration, endEpochNano, relativeOps] = spanRelativeDuration(
     relativeToSlots,
     slots,
-    largestUnit,
+    Math.max(largestUnit, Unit.Second),
   )
 
   return createDurationSlots(
-    roundRelativeDuration(
-      balancedDuration,
-      endEpochNano,
-      largestUnit,
-      smallestUnit,
-      roundingInc,
-      roundingMode,
-      relativeOps,
-      isZoned,
-    ),
+    largestUnit < Unit.Second
+      ? // The balanced fields then stop at seconds, not at largestUnit.
+        // roundRelativeDuration can't take them: it returns its input as is
+        // when rounding to 1 nanosecond, and its nudge only overwrites fields
+        // up to largestUnit. This rounds the exact total and converts it to
+        // largestUnit once, at the end (the spec's RoundTimeDuration, then
+        // TemporalDurationFromInternal).
+        roundDayTimeDuration(
+          balancedDuration,
+          largestUnit as DayTimeUnit,
+          smallestUnit as DayTimeUnit,
+          roundingInc,
+          roundingMode,
+        )
+      : roundRelativeDuration(
+          balancedDuration,
+          endEpochNano,
+          largestUnit,
+          smallestUnit,
+          roundingInc,
+          roundingMode,
+          relativeOps,
+          isZoned,
+        ),
   )
 }
 

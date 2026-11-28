@@ -452,3 +452,30 @@ describe('Duration#total rounding once', () => {
     ).toBe(9 / 7)
   })
 })
+
+// Duration fields are float64, so a total past 2^53 in a sub-second unit can't
+// be held exactly in one field. Rounding and totaling must work from the exact
+// total and convert only at the end. Found by the differential fuzz.
+describe('relative Duration rounding and totaling past 2^53 sub-second units', () => {
+  it('Duration#round to nanoseconds rounds the exact total', () => {
+    // Exactly …002084 ns, so ceil to 100 ns is …002100 ns, stored as the
+    // nearest double. Rounding the double nearest …002084 gave …002200
+    expect(
+      Temporal.Duration.from({
+        years: 12,
+        hours: 85,
+        seconds: 57,
+        microseconds: 2,
+        nanoseconds: 84,
+      })
+        .round({
+          largestUnit: 'nanoseconds',
+          smallestUnit: 'nanoseconds',
+          roundingMode: 'ceil',
+          roundingIncrement: 100,
+          relativeTo: '1970-01-01',
+        })
+        .toString(),
+    ).toBe('PT378997257.000002112S')
+  })
+})
