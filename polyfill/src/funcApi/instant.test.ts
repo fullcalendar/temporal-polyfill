@@ -149,6 +149,18 @@ describe('diff*', () => {
     expect(InstantFns.diffSeconds(inst1, inst0)).toBe(-5400)
   })
 
+  // Diffing straight into milliseconds put the whole span in one float64
+  // field, which lost digits past 2^53 on the native branch (temporal-utils)
+  it('totals sub-second units past 2^53 to the nearest double', () => {
+    // The exact difference is 9007199254740993.1 milliseconds
+    const inst0 = InstantFns.create(-8_640_000_000_000_000_000_000n)
+    const inst1 = InstantFns.create(
+      -8_640_000_000_000_000_000_000n + 9_007_199_254_740_993_100_000n,
+    )
+
+    expect(InstantFns.diffMilliseconds(inst0, inst1)).toBe(9007199254740994)
+  })
+
   it('rounds with string and object options', () => {
     const inst0 = InstantFns.create(0n)
     const inst1 = InstantFns.create(5400000000000n)

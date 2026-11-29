@@ -44,7 +44,14 @@ function createDiffFunc(unit: PluralOnlyUnit): DiffFunc {
       })[unit]
     }
 
-    const duration = date0.until(date1, { largestUnit: unit })
+    // Time units diff with hours as the largest unit. Diffing straight into a
+    // sub-second unit would put the whole span in one float64 field, which
+    // loses digits past 2^53 before the total is taken. Every field of an
+    // hours-balanced span is exact, and total() then divides the exact sum.
+    // The elapsed time, and so the total, is the same for any time unit.
+    const duration = date0.until(date1, {
+      largestUnit: isTimeUnit(unit) ? 'hours' : unit,
+    })
 
     // Equal inputs total to zero. Short-circuit before involving relativeTo,
     // whose validation and unit-window probing can throw at the boundaries.

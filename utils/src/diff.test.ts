@@ -541,3 +541,30 @@ describe('diffNanoseconds', () => {
     })
   })
 })
+
+// Diffing straight into a sub-second unit put the whole span in one float64
+// field, which loses digits past 2^53 before the total is taken
+describe('sub-second diffs past 2^53', () => {
+  it('diffMicroseconds of PlainDateTimes is the nearest double', () => {
+    // The exact difference is 578035505460104000.11 microseconds
+    expect(
+      diffMicroseconds(
+        Temporal.PlainDateTime.from('1906-08-23T00:00'),
+        Temporal.PlainDateTime.from('+020223-11-09T18:11:00.10400011'),
+      ),
+    ).toBe(578035505460104100)
+  })
+
+  it('diffMilliseconds of Instants is the nearest double', () => {
+    // The exact difference is 9007199254740993.1 milliseconds
+    const start = Temporal.Instant.fromEpochNanoseconds(
+      -8_640_000_000_000_000_000_000n,
+    )
+    const end = start.add({
+      seconds: 9007199254740,
+      milliseconds: 993,
+      microseconds: 100,
+    })
+    expect(diffMilliseconds(start, end)).toBe(9007199254740994)
+  })
+})

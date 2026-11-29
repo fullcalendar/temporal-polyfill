@@ -1,6 +1,10 @@
 
 # `temporal-utils` Changelog
 
+## v1.0.5
+
+- FIX: `diffMilliseconds` and `diffMicroseconds` without rounding options could return the number next to the correct one for very large differences: past about 285,000 years in milliseconds or 285 years in microseconds. They diffed the whole span into that one unit before totaling it, which loses precision past 2^53, and now total the exact amount
+
 ## v1.0.4
 
 - FIX: `startOfMonth`, `startOfYear` and the rounding built on them pick the first occurrence of a repeated midnight
