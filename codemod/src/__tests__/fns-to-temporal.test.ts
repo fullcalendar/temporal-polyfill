@@ -248,7 +248,7 @@ const zdt = ZonedDateTimeFns.fromString(
     expect(result.code).not.toContain('temporal-polyfill/fns')
   })
 
-  it('warns on legacy 3-argument PlainDate.subtractWeeks and subtractDays', () => {
+  it('drops the ignored options of legacy 3-argument PlainDate.subtractWeeks and subtractDays', () => {
     const source = `
 import * as PlainDateFns from 'temporal-polyfill/fns/PlainDate'
 
@@ -258,12 +258,9 @@ const d2 = PlainDateFns.subtractDays(date, 3, options)
 
     const result = transformSource(source, { path: 'input.ts' })
 
-    expect(result.diagnostics.map((d) => d.message)).toContain(
-      'PlainDate subtractWeeks call has an unexpected argument count',
-    )
-    expect(result.diagnostics.map((d) => d.message)).toContain(
-      'PlainDate subtractDays call has an unexpected argument count',
-    )
+    expect(result.diagnostics).toEqual([])
+    expect(result.code).toContain('const d1 = date.subtract({\n  weeks: 2\n})')
+    expect(result.code).toContain('const d2 = date.subtract({\n  days: 3\n})')
   })
 
   it('rewrites 3-argument Duration.compare with options', () => {

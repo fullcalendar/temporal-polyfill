@@ -920,11 +920,7 @@ function rewriteRecordTypeCall(
 
   const unitMethod = ownMapValue(unitMethodMap, exportName)
   if (config.unitMethods && unitMethod != null) {
-    const maxArgs =
-      typeName === 'PlainDate' && plainDateNoOptionsUnitMethods.has(exportName)
-        ? 2
-        : 3
-    if (args.length < 2 || args.length > maxArgs) {
+    if (args.length < 2 || args.length > 3) {
       warn(
         state,
         call,
@@ -932,6 +928,12 @@ function rewriteRecordTypeCall(
       )
       return null
     }
+    // An options argument these methods always ignored is dropped, as
+    // ZonedDateTime.fromString drops its calendar resolver
+    const optionsArgs =
+      typeName === 'PlainDate' && plainDateNoOptionsUnitMethods.has(exportName)
+        ? []
+        : args.slice(2)
     return state.j.callExpression(
       state.j.memberExpression(
         args[0],
@@ -945,7 +947,7 @@ function rewriteRecordTypeCall(
             args[1],
           ),
         ]),
-        ...args.slice(2),
+        ...optionsArgs,
       ],
     )
   }
