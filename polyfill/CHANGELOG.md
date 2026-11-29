@@ -26,7 +26,7 @@ don't work in GH release markdown. must be absolute
 
 #### Function API
 
-- FIX: With native `Temporal` (Node 26+), the function API ignored options and fields inherited through a prototype, such as an inherited `roundingMode`, and some functions read an option twice. Both branches of the function API now accept the same objects, and each property is read once
+- FIX: With native `Temporal` (Node 26+), the function API ignored options and fields inherited through a prototype, such as an inherited `roundingMode`, and some functions read an option twice. It now reads inherited options and fields as the shim does, and reads each property once
 - FIX: With native `Temporal` (Node 26+), the function API's `diffMilliseconds` and `diffMicroseconds` could be off by one representable number for very large differences, for the same reason (fixed in `temporal-utils` 1.0.5)
 - FIX: The types for `PlainDateFns.subtractWeeks` and `subtractDays` no longer declare an `options` argument, which was always ignored
 

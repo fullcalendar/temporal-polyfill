@@ -7,6 +7,7 @@
 - FIX: `withDayOfMonth` becomes a `.with({ day })` call. It used to import a `temporal-utils` helper that doesn't exist
 - FIX: `ZonedDateTime.fromString` keeps its options argument, and `Duration.compare` with an options argument is rewritten instead of skipped
 - FIX: Calls and types with no Temporal equivalent, such as `ZonedDateTime.createFormat` and the `ZonedDateTime` `Format` type, leave a warning instead of a broken rewrite
+- FIX: A `PlainDateFns.subtractWeeks` or `subtractDays` call with an options argument, which they always ignored, is left as is with a warning
 
 ## v1.0.0
 
