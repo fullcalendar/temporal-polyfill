@@ -109,6 +109,18 @@ describe('refined props are read once', () => {
     expect(getReadCount()).toBe(1)
   })
 
+  // An enumerable refined prop is in the copy even when undefined, so it
+  // isn't read again from the original
+  it('when an enumerable refined prop is undefined', () => {
+    const [fields, getReadCount] = withCountedOption(
+      { year: 2024, month: 1, day: 2 },
+      'calendar',
+      undefined,
+    )
+    PlainDateFns.fromFields(fields as any)
+    expect(getReadCount()).toBe(1)
+  })
+
   it('in ZonedDateTime.fromFields', () => {
     const [fields, getReadCount] = withCountedOption(
       { year: 2024, month: 1, day: 2 },
@@ -127,5 +139,52 @@ describe('refined props are read once', () => {
     )
     PlainDateFns.roundToMonth(PlainDateFns.create(2024, 1, 20), options)
     expect(getReadCount()).toBe(1)
+  })
+})
+
+// The copy only keeps enumerable props, so a refined prop that isn't
+// enumerable has to be read from the original object
+describe('non-enumerable refined props', () => {
+  const hidden = <O extends object>(props: O): O => {
+    const proto = {}
+    for (const [key, value] of Object.entries(props)) {
+      Object.defineProperty(proto, key, { value, enumerable: false })
+    }
+    return Object.create(proto)
+  }
+
+  it('reach Duration.total as relativeTo', () => {
+    const options = Object.assign(hidden({ relativeTo }), {
+      unit: 'days' as const,
+    })
+    expect(DurationFns.total(month, options)).toBe(31)
+  })
+
+  it('reach ZonedDateTime.fromFields as timeZone', () => {
+    const fields = Object.assign(hidden({ timeZone: 'UTC' }), {
+      year: 2024,
+      month: 1,
+      day: 2,
+    })
+    expect(
+      ZonedDateTimeFns.toString(ZonedDateTimeFns.fromFields(fields as any)),
+    ).toBe('2024-01-02T00:00:00+00:00[UTC]')
+  })
+
+  it('are read once', () => {
+    let readCount = 0
+    const options = Object.defineProperty(
+      { unit: 'days' as const },
+      'relativeTo',
+      {
+        enumerable: false,
+        get() {
+          readCount++
+          return relativeTo
+        },
+      },
+    )
+    DurationFns.total(month, options)
+    expect(readCount).toBe(1)
   })
 })

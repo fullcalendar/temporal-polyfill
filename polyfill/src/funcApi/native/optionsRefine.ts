@@ -53,8 +53,8 @@ export function createCalendarRoundOptions(
 
 /*
 Copies the props, then replaces the value at each of the refiners' keys with
-that refiner's result, called with the copied value. With no refiners, it's a
-plain one-pass copy.
+that refiner's result, called with the copied value (or the original's, when
+that prop isn't enumerable). With no refiners, it's a plain one-pass copy.
 
 Native doesn't understand function-API records, so some wrappers have to change
 a property before passing an options or fields object on, such as swapping a
@@ -76,9 +76,13 @@ the way it would have anyway (undefined is allowed, null throws a TypeError).
 export function refineProps<P, R extends RefinerMap<P>>(
   props: P,
   refiners: R,
-): RefinedProps<P, R> {
+): RefinedProps<P, R>
+export function refineProps(
+  props: Record<string, unknown>,
+  refiners: Record<string, (value: unknown) => unknown>,
+): unknown {
   if (!isObjectLike(props)) {
-    return props as any
+    return props
   }
 
   const copy: any = {}
@@ -86,7 +90,9 @@ export function refineProps<P, R extends RefinerMap<P>>(
     copy[key] = props[key]
   }
   for (const key in refiners) {
-    copy[key] = refiners[key]!(copy[key])
+    // A non-enumerable prop (own or inherited) isn't in the copy, so read it
+    // from the original, which still reads each prop only once
+    copy[key] = refiners[key](key in copy ? copy[key] : props[key])
   }
   return copy
 }
