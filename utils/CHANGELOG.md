@@ -4,6 +4,7 @@
 ## v1.0.5
 
 - FIX: `diffMilliseconds` and `diffMicroseconds` without rounding options could return the number next to the correct one for very large differences: past about 285,000 years in milliseconds or 285 years in microseconds. They diffed the whole span into that one unit before totaling it, which loses precision past 2^53, and now total the exact amount
+- FIX: `roundTo*` types accept an argument typed as `RoundingMode | RoundingMathOptions`
 
 ## v1.0.4
 

@@ -23,6 +23,7 @@ don't work in GH release markdown. must be absolute
 - FIX: With a `relativeTo`, `Duration#round` to a `largestUnit` of milliseconds, microseconds or nanoseconds could round very large durations to the wrong increment: past about 104 days in nanoseconds, 285 years in microseconds, or 285,000 years in milliseconds. It converted the whole duration into that one unit before rounding, which loses precision past 2^53, and now rounds the exact amount
 - FIX: With a `relativeTo`, `Duration#total` in milliseconds or microseconds could return the number next to the correct one for durations past the same sizes. It also converted the whole duration into that one unit first, and now totals the exact amount
 - FIX: With native `Temporal` (Node 26+), the function API's `diffMilliseconds` and `diffMicroseconds` could also be off by one representable number for very large differences (fixed in `temporal-utils` 1.0.5)
+- FIX: The types for `PlainDateFns.subtractWeeks` and `subtractDays` no longer declare an `options` argument, which was always ignored
 
 ### 📝 Documentation
 
