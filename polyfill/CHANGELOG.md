@@ -12,18 +12,28 @@ don't work in GH release markdown. must be absolute
 
 ### 🐛 Bugfixes
 
-- FIX: The shim rounds `Duration#total` and fractional `diff*` results to the nearest representable number, including calendar units with `relativeTo`. For example, totaling 2522 nanoseconds in microseconds now returns `2.522` instead of `2.5220000000000002`. Day totals and `diffDays` across a local date that a time zone skips entirely also return a whole number of days (#134). Thx @bardrop
-- FIX: Named time zone lookups pass IANA-cased identifiers instead of upper-casing them, fixing `RangeError` on React Native's Hermes (iOS) for zones like `US/Mountain` and `Etc/UTC` (#133). Thx @rpinna
-- FIX: Errors for mismatched calendars and time zones now name both sides, e.g. `Mismatching calendars: iso8601 and gregory` instead of `Mismatching Calendars` (#52, #137). Thx @kgram, @gasparoff
+#### Calendars
+
 - FIX: The `persian` calendar's leap years now match native `Temporal` (and `Intl.DateTimeFormat` with ICU 77+) from 1502 to 2987 AP (2123 to 3609 CE). Before, some leap years in that range came a year early, so the next year started a day late. This adds 94 bytes min+gzip to the full global bundle (+0.4%), and nothing to the basic one (#127, #131). Thx @craig-o-curtis
 - FIX: In the `chinese`, `dangi` and `hebrew` calendars, `until` and `since` with `largestUnit: 'year'` could report a whole year as months, e.g. `P12M2D` instead of `P1Y2D`, when the start date is in a leap month that the end date's year doesn't have. Date diffs now follow the spec's `NonISODateUntil` algorithm, which also shrinks both global bundles by about 155 bytes min+gzip (-0.7%) (#132). Thx @craig-o-curtis
-- FIX: `PlainYearMonth#add` and `#subtract` silently dropped weeks, days and time from a duration that also had years or months. They now throw a `RangeError`, as in the spec, naming the largest such unit (#129). Thx @chinmayajha
+
+#### Duration math and rounding
+
+- FIX: The shim rounds `Duration#total` and fractional `diff*` results to the nearest representable number, including calendar units with `relativeTo`. For example, totaling 2522 nanoseconds in microseconds now returns `2.522` instead of `2.5220000000000002`. Day totals and `diffDays` across a local date that a time zone skips entirely also return a whole number of days (#134). Thx @bardrop
 - FIX: `Duration.compare` with a `PlainDate` relativeTo threw a `RangeError` when a duration's days or time reached past the date limits. It now follows the spec's `DateDurationDays`: only years, months and weeks are added to the date, and days and time are compared as exact amounts, which still throw past the maximum duration (#130). Thx @chinmayajha
+- FIX: `PlainYearMonth#add` and `#subtract` silently dropped weeks, days and time from a duration that also had years or months. They now throw a `RangeError`, as in the spec, naming the largest such unit (#129). Thx @chinmayajha
+- FIX: With a `relativeTo`, `Duration#round` to a `largestUnit` of milliseconds, microseconds or nanoseconds could round very large durations to the wrong increment, and `Duration#total` in milliseconds or microseconds could return the number next to the correct one: past about 104 days in nanoseconds, 285 years in microseconds, or 285,000 years in milliseconds. Both converted the whole duration into that one unit first, which loses precision past 2^53, and now work from the exact amount
+
+#### Function API
+
 - FIX: With native `Temporal` (Node 26+), the function API ignored options and fields inherited through a prototype, such as an inherited `roundingMode`, and some functions read an option twice. Both branches of the function API now accept the same objects, and each property is read once
-- FIX: With a `relativeTo`, `Duration#round` to a `largestUnit` of milliseconds, microseconds or nanoseconds could round very large durations to the wrong increment: past about 104 days in nanoseconds, 285 years in microseconds, or 285,000 years in milliseconds. It converted the whole duration into that one unit before rounding, which loses precision past 2^53, and now rounds the exact amount
-- FIX: With a `relativeTo`, `Duration#total` in milliseconds or microseconds could return the number next to the correct one for durations past the same sizes. It also converted the whole duration into that one unit first, and now totals the exact amount
-- FIX: With native `Temporal` (Node 26+), the function API's `diffMilliseconds` and `diffMicroseconds` could also be off by one representable number for very large differences (fixed in `temporal-utils` 1.0.5)
+- FIX: With native `Temporal` (Node 26+), the function API's `diffMilliseconds` and `diffMicroseconds` could be off by one representable number for very large differences, for the same reason (fixed in `temporal-utils` 1.0.5)
 - FIX: The types for `PlainDateFns.subtractWeeks` and `subtractDays` no longer declare an `options` argument, which was always ignored
+
+#### Errors and environments
+
+- FIX: Errors for mismatched calendars and time zones now name both sides, e.g. `Mismatching calendars: iso8601 and gregory` instead of `Mismatching Calendars` (#52, #137). Thx @kgram, @gasparoff
+- FIX: Named time zone lookups pass IANA-cased identifiers instead of upper-casing them, fixing `RangeError` on React Native's Hermes (iOS) for zones like `US/Mountain` and `Etc/UTC` (#133). Thx @rpinna
 
 ### 📝 Documentation
 
