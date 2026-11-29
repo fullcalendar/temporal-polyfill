@@ -10,6 +10,7 @@ built-ins/Temporal/PlainDate/prototype/since/exact-multiple-of-larger-unit.js
 built-ins/Temporal/PlainDate/prototype/until/exact-multiple-of-larger-unit.js
 built-ins/Temporal/PlainDateTime/prototype/since/exact-multiple-of-larger-unit.js
 built-ins/Temporal/PlainDateTime/prototype/until/exact-multiple-of-larger-unit.js
+built-ins/Temporal/PlainMonthDay/from/iso-year-used-only-for-overflow.js
 built-ins/Temporal/PlainYearMonth/prototype/since/exact-multiple-of-larger-unit.js
 built-ins/Temporal/PlainYearMonth/prototype/until/exact-multiple-of-larger-unit.js
 built-ins/Temporal/ZonedDateTime/prototype/since/exact-multiple-of-larger-unit.js
