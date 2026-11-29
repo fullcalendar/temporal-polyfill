@@ -9,8 +9,8 @@ All bundles are minified with Terser, then gzipped.
 
 | Package | Basic calendars | All calendars |
 | --- | ---: | ---: |
-| `temporal-polyfill` | 19,166 B | 23,019 B |
-| `@js-temporal/polyfill` | 52,136 B (+172%) | 52,136 B (+126%) |
+| `temporal-polyfill` | 19,111 B | 23,051 B |
+| `@js-temporal/polyfill` | 52,136 B (+173%) | 52,136 B (+126%) |
 
 `@js-temporal/polyfill` has no basic/full split — its single bundle always includes
 every calendar, so the same size appears in both columns.

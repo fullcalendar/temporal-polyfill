@@ -3,7 +3,7 @@
 
 A lightweight polyfill for [Temporal](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Temporal), successor to the JavaScript `Date` object 🕒
 
-Only 19.2 kB and [spec compliant](#spec-compliance)
+Only 19.1 kB and [spec compliant](#spec-compliance)
 
 🌳 Need an even smaller footprint? Check out the [tree-shakeable API](../docs/fns/index.md)
 
@@ -266,8 +266,8 @@ On affected Hermes versions for iOS and Android, `Intl.DateTimeFormat` does not 
   </tr>
   <tr>
     <td><a href='./scripts/size-comparison/RESULTS.md'>Min+gzip size</a></td>
-    <td>19.2 kB, 23.0 kB (full)</td>
-    <td>52.1 kB (+172%, +126%)</td>
+    <td>19.1 kB, 23.1 kB (full)</td>
+    <td>52.1 kB (+173%, +126%)</td>
   </tr>
   <tr>
     <td>Spec date</td>
