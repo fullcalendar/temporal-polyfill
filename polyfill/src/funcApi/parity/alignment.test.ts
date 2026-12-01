@@ -182,6 +182,13 @@ describe('alignment parity', () => {
     ['Day', '2024-11-03T12:00[America/New_York]'],
     ['Hour', '2024-11-03T01:30-04:00[America/New_York]'],
     ['Hour', '2024-11-03T01:30-05:00[America/New_York]'],
+    ['Hour', '2026-10-04T02:45+11:00[Australia/Lord_Howe]'],
+    ['Hour', '2026-04-05T01:45+11:00[Australia/Lord_Howe]'],
+    ['Hour', '2026-04-05T01:45+10:30[Australia/Lord_Howe]'],
+    ['Hour', '2026-04-05T01:30+10:30[Australia/Lord_Howe]'],
+    ['Hour', '2026-09-27T02:00+12:45[Pacific/Chatham]'],
+    ['Hour', '2026-04-05T03:00+13:45[Pacific/Chatham]'],
+    ['Hour', '1916-07-28T00:00:30+01:34:52[Europe/Athens]'],
     ['Microsecond', '2024-03-10T03:00:00.123456789[America/New_York]'],
     ['Year', '2024-03-10T12:00[America/New_York][u-ca=hebrew]'],
   ] as const)('ZonedDateTime %s at %s', (unit, value) => {

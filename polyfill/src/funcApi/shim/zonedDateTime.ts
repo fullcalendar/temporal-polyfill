@@ -41,6 +41,7 @@ import type { IsoDateTimeInterval } from '../../internal/calendarInterval'
 import { toBigInt, toStrictInteger } from '../../internal/cast'
 import {
   compareIsoDateFields,
+  compareIsoDateTimeFields,
   compareZonedEpochSlots,
   zonedDateTimesEqual,
 } from '../../internal/compare'
@@ -76,6 +77,7 @@ import { parseZonedDateTime } from '../../internal/isoParse'
 import { zonedDateTimeWithPlainTime } from '../../internal/modify'
 import {
   moveDateByDays,
+  moveDateTimeByNano,
   moveEpochNanoByNano,
   moveZonedEpochSlots,
 } from '../../internal/move'
@@ -693,7 +695,7 @@ export const endOfYear = aligned(computeYearCeil, -1)
 export const endOfMonth = aligned(computeMonthCeil, -1)
 export const endOfWeek = aligned(computeIsoWeekCeil, -1)
 export const endOfDay = aligned(computeDayCeil, -1)
-export const endOfHour = alignedZonedTime(
+export const endOfHour = alignedZonedTimeEnd(
   (slots) => ({
     hour: slots.hour,
     minute: 0,
@@ -702,9 +704,9 @@ export const endOfHour = alignedZonedTime(
     microsecond: 0,
     nanosecond: 0,
   }),
-  nanoInHour - 1,
+  nanoInHour,
 )
-export const endOfMinute = alignedZonedTime(
+export const endOfMinute = alignedZonedTimeEnd(
   (slots) => ({
     hour: slots.hour,
     minute: slots.minute,
@@ -713,9 +715,9 @@ export const endOfMinute = alignedZonedTime(
     microsecond: 0,
     nanosecond: 0,
   }),
-  nanoInMinute - 1,
+  nanoInMinute,
 )
-export const endOfSecond = alignedZonedTime(
+export const endOfSecond = alignedZonedTimeEnd(
   (slots) => ({
     hour: slots.hour,
     minute: slots.minute,
@@ -724,9 +726,9 @@ export const endOfSecond = alignedZonedTime(
     microsecond: 0,
     nanosecond: 0,
   }),
-  nanoInSec - 1,
+  nanoInSec,
 )
-export const endOfMillisecond = alignedZonedTime(
+export const endOfMillisecond = alignedZonedTimeEnd(
   (slots) => ({
     hour: slots.hour,
     minute: slots.minute,
@@ -735,9 +737,9 @@ export const endOfMillisecond = alignedZonedTime(
     microsecond: 0,
     nanosecond: 0,
   }),
-  nanoInMilli - 1,
+  nanoInMilli,
 )
-export const endOfMicrosecond = alignedZonedTime(
+export const endOfMicrosecond = alignedZonedTimeEnd(
   (slots) => ({
     hour: slots.hour,
     minute: slots.minute,
@@ -746,7 +748,7 @@ export const endOfMicrosecond = alignedZonedTime(
     microsecond: slots.microsecond,
     nanosecond: 0,
   }),
-  nanoInMicro - 1,
+  nanoInMicro,
 )
 
 // Non-standard: Diffing
@@ -867,7 +869,6 @@ function aligned(
 
 function alignedZonedTime(
   computeAlignment: (time: TimeFields) => TimeFields,
-  nanoDelta = 0,
 ): (record: ShimZonedDateTimeRecord) => ShimZonedDateTimeRecord {
   return (record) => {
     const slots = getShimZonedDateTimeSlots(record)
@@ -885,16 +886,62 @@ function alignedZonedTime(
     // If the aligned wall time is repeated, prefer the current offset so
     // 01:30-05:00 startOfHour stays in the second 01:00 hour. If the aligned
     // wall time is skipped, compatible disambiguation still moves forward.
-    const epochNanoseconds =
-      getInstantPreferringOffset(
-        timeZone,
-        alignedIsoDateTime,
-        isoDateTime.offsetNanoseconds,
-      ) + BigInt(nanoDelta)
+    const epochNanoseconds = getInstantPreferringOffset(
+      timeZone,
+      alignedIsoDateTime,
+      isoDateTime.offsetNanoseconds,
+    )
 
     return createShimZonedDateTimeRecord({
       ...slots,
       epochNanoseconds: checkEpochNanoInBounds(epochNanoseconds),
+    })
+  }
+}
+
+// Ends before the next wall-clock unit, or at an offset change that leaves the unit
+function alignedZonedTimeEnd(
+  computeAlignment: (time: TimeFields) => TimeFields,
+  nanoInUnit: number,
+): (record: ShimZonedDateTimeRecord) => ShimZonedDateTimeRecord {
+  return (record) => {
+    const slots = getShimZonedDateTimeSlots(record)
+    const { timeZone } = slots
+    const isoDateTime = zonedEpochSlotsToIso(slots)
+    const nextIsoDateTime = moveDateTimeByNano(
+      combineDateAndTime(isoDateTime, computeAlignment(isoDateTime)),
+      BigInt(nanoInUnit),
+    )
+    let epochNanoseconds = getInstantPreferringOffset(
+      timeZone,
+      nextIsoDateTime,
+      isoDateTime.offsetNanoseconds,
+    )
+
+    if (
+      timeZone.getOffsetNanosecondsFor(epochNanoseconds) !==
+      isoDateTime.offsetNanoseconds
+    ) {
+      const transitionEpochNano = timeZone.getTransition(
+        slots.epochNanoseconds,
+        1,
+      )!
+      const transitionIsoDateTime = zonedEpochSlotsToIso({
+        epochNanoseconds: transitionEpochNano,
+        timeZone,
+      })
+      if (
+        transitionIsoDateTime.offsetNanoseconds <
+          isoDateTime.offsetNanoseconds ||
+        compareIsoDateTimeFields(transitionIsoDateTime, nextIsoDateTime) >= 0
+      ) {
+        epochNanoseconds = transitionEpochNano
+      }
+    }
+
+    return createShimZonedDateTimeRecord({
+      ...slots,
+      epochNanoseconds: checkEpochNanoInBounds(epochNanoseconds - 1n),
     })
   }
 }
