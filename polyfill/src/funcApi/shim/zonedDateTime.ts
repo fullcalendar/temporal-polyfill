@@ -922,16 +922,20 @@ function alignedZonedTimeEnd(
       timeZone.getOffsetNanosecondsFor(epochNanoseconds) !==
       isoDateTime.offsetNanoseconds
     ) {
-      const transition = timeZone.getTransition(slots.epochNanoseconds, 1)!
-      const transitionIso = zonedEpochSlotsToIso({
-        epochNanoseconds: transition,
+      const transitionEpochNano = timeZone.getTransition(
+        slots.epochNanoseconds,
+        1,
+      )!
+      const transitionIsoDateTime = zonedEpochSlotsToIso({
+        epochNanoseconds: transitionEpochNano,
         timeZone,
       })
       if (
-        transitionIso.offsetNanoseconds < isoDateTime.offsetNanoseconds ||
-        compareIsoDateTimeFields(transitionIso, nextIsoDateTime) >= 0
+        transitionIsoDateTime.offsetNanoseconds <
+          isoDateTime.offsetNanoseconds ||
+        compareIsoDateTimeFields(transitionIsoDateTime, nextIsoDateTime) >= 0
       ) {
-        epochNanoseconds = transition
+        epochNanoseconds = transitionEpochNano
       }
     }
 
