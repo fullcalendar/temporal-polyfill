@@ -146,8 +146,9 @@ export function endOfMicrosecond<
   })
 }
 
-// A zoned unit is exact time from its start, even across an offset change. A plain one
-// sets its fields directly, because its start might be before the earliest PlainDateTime.
+// A zoned unit ends where the next one starts on the wall clock, or at an offset change
+// that turns the clock back or past the unit. A plain one sets its fields directly,
+// because its start might be before the earliest PlainDateTime.
 function endOfTimeUnit<
   T extends
     | Temporal.PlainTime
@@ -159,9 +160,33 @@ function endOfTimeUnit<
   nanoInUnit: number,
   lastFields: Temporal.PlainTimeLike,
 ): T {
-  return (
-    (date as Temporal.ZonedDateTime).timeZoneId
-      ? startOfUnit(date).add({ nanoseconds: nanoInUnit - 1 })
-      : date.with(lastFields as any)
-  ) as T
+  const zoned = date as Temporal.ZonedDateTime
+  if (zoned.timeZoneId) {
+    const next = (
+      startOfUnit(zoned.toPlainDateTime() as T) as Temporal.PlainDateTime
+    ).add({ nanoseconds: nanoInUnit })
+    // Resolving with() prefers the current offset, keeping a repeated hour's later minutes
+    let end = zoned.with({
+      year: next.year,
+      month: next.month,
+      day: next.day,
+      hour: next.hour,
+      minute: next.minute,
+      second: next.second,
+      millisecond: next.millisecond,
+      microsecond: next.microsecond,
+      nanosecond: next.nanosecond,
+    })
+    if (end.offsetNanoseconds !== zoned.offsetNanoseconds) {
+      const transition = zoned.getTimeZoneTransition('next')!
+      if (
+        transition.offsetNanoseconds < zoned.offsetNanoseconds ||
+        transition.toPlainDateTime().until(next).sign <= 0
+      ) {
+        end = transition
+      }
+    }
+    return end.subtract({ nanoseconds: 1 }) as T
+  }
+  return date.with(lastFields as any) as T
 }

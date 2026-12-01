@@ -197,6 +197,72 @@ describe('endOfHour', () => {
       )
       expect(zdt1.equals(zdt2.subtract({ nanoseconds: 1 }))).toBe(true)
     })
+
+    it('ends before the next hour when a half-hour gap starts the hour', () => {
+      const zdt0 = Temporal.ZonedDateTime.from(
+        '2026-10-04T02:45:00+11:00[Australia/Lord_Howe]',
+      )
+      expect(endOfHour(zdt0).toString()).toBe(
+        '2026-10-04T02:59:59.999999999+11:00[Australia/Lord_Howe]',
+      )
+    })
+
+    it('keeps each occurrence of a repeated whole hour', () => {
+      const zdt0 = Temporal.ZonedDateTime.from(
+        '2026-11-01T01:30:00-04:00[America/New_York]',
+      )
+      const zdt1 = Temporal.ZonedDateTime.from(
+        '2026-11-01T01:30:00-05:00[America/New_York]',
+      )
+      expect(endOfHour(zdt0).toString()).toBe(
+        '2026-11-01T01:59:59.999999999-04:00[America/New_York]',
+      )
+      expect(endOfHour(zdt1).toString()).toBe(
+        '2026-11-01T01:59:59.999999999-05:00[America/New_York]',
+      )
+    })
+
+    it('ends the earlier occurrence before a half hour repeats', () => {
+      const zdt0 = Temporal.ZonedDateTime.from(
+        '2026-04-05T01:45:00+11:00[Australia/Lord_Howe]',
+      )
+      expect(endOfHour(zdt0).toString()).toBe(
+        '2026-04-05T01:59:59.999999999+11:00[Australia/Lord_Howe]',
+      )
+    })
+
+    it('ends where the clock skips out of the hour', () => {
+      const zdt0 = Temporal.ZonedDateTime.from(
+        '2026-09-27T02:00:00+12:45[Pacific/Chatham]',
+      )
+      expect(endOfHour(zdt0).toString()).toBe(
+        '2026-09-27T02:44:59.999999999+12:45[Pacific/Chatham]',
+      )
+    })
+
+    it('ends where the clock turns back inside the hour', () => {
+      const zdt0 = Temporal.ZonedDateTime.from(
+        '2026-04-05T03:00:00+13:45[Pacific/Chatham]',
+      )
+      expect(endOfHour(zdt0).toString()).toBe(
+        '2026-04-05T03:44:59.999999999+13:45[Pacific/Chatham]',
+      )
+    })
+
+    it('ends after the later occurrence of a repeated half hour', () => {
+      const zdt0 = Temporal.ZonedDateTime.from(
+        '2026-04-05T01:45:00+10:30[Australia/Lord_Howe]',
+      )
+      const zdt1 = Temporal.ZonedDateTime.from(
+        '2026-04-05T01:30:00+10:30[Australia/Lord_Howe]',
+      )
+      expect(endOfHour(zdt0).toString()).toBe(
+        '2026-04-05T01:59:59.999999999+10:30[Australia/Lord_Howe]',
+      )
+      expect(endOfHour(zdt1).toString()).toBe(
+        '2026-04-05T01:59:59.999999999+10:30[Australia/Lord_Howe]',
+      )
+    })
   })
 
   describe('PlainDateTime', () => {
@@ -229,6 +295,22 @@ describe('endOfMinute', () => {
         '2024-07-20T12:31:00[America/New_York]',
       )
       expect(zdt1.equals(zdt2.subtract({ nanoseconds: 1 }))).toBe(true)
+    })
+
+    it('stays in the later occurrence of a repeated hour', () => {
+      const zdt0 = Temporal.ZonedDateTime.from(
+        '2026-11-01T01:00:30-05:00[America/New_York]',
+      )
+      expect(endOfMinute(zdt0).toString()).toBe(
+        '2026-11-01T01:00:59.999999999-05:00[America/New_York]',
+      )
+    })
+
+    it('works in a time zone without transitions', () => {
+      const zdt0 = Temporal.ZonedDateTime.from('2026-07-20T12:30:30+00:00[UTC]')
+      expect(endOfMinute(zdt0).toString()).toBe(
+        '2026-07-20T12:30:59.999999999+00:00[UTC]',
+      )
     })
   })
 
