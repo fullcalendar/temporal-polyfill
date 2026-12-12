@@ -5,8 +5,8 @@ export const gregoryCalendarId = 'gregory'
 // CE 1 -> ISO 1, BCE 1 -> ISO 0, BCE 2 -> ISO -1, etc.
 export const gregoryEraOrigins: Record<string, number> = { 'bce': -1, 'ce': 0 }
 
-// Normalize era names from either user input or Intl output into a stable,
-// punctuation-insensitive token before calendar-specific era lookup.
+// Normalize the localized era labels returned by Intl.DateTimeFormat.
+// User-supplied era codes are matched exactly in resolveCalendarYear.
 export function normalizeEraName(era: string): string {
   const normalized = era
     .normalize('NFD') // 'Shōwa' -> 'Showa'

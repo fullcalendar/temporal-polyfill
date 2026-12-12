@@ -8,7 +8,7 @@ import { monthCodeNumberToMonth, parseMonthCode } from './calendarMonthCode'
 import { toIntegerWithTrunc } from './cast'
 import * as errorMessages from './errorMessages'
 import { DateFields, DayFields, MonthFields } from './fieldTypes'
-import { gregoryEraOrigins, normalizeEraName } from './intlCalendarConfig'
+import { gregoryEraOrigins } from './intlCalendarConfig'
 import { Overflow } from './optionsModel'
 import {
   clampEntity,
@@ -68,10 +68,12 @@ export function resolveCalendarYear(
       throwRangeError(errorMessages.forbiddenEraParts)
     }
 
-    const normalizedEra = normalizeEraName(era)
+    // CanonicalizeEraInCalendar matches user-supplied codes exactly. Only
+    // the aliases ad and bc need mapping before the calendar-specific lookup.
+    const normalizedEra = era === 'ad' ? 'ce' : era === 'bc' ? 'bce' : era
     const eraOrigin = eraOrigins[normalizedEra]
 
-    if (eraOrigin === undefined) {
+    if (typeof eraOrigin !== 'number') {
       throwRangeError(errorMessages.invalidEra(era))
     }
 
