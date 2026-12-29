@@ -21,6 +21,18 @@ const monthDayLeapMonthMaxDays: Record<number, number> = {
   12: 0,
 }
 
+// Parallel to month codes M01L-M12L. Most leap months use a modern 29-day year
+// (day < 30) and an older 30-day year (day >= 30); M11L splits at day 29
+// (2033 vs 2034). M01L and M12L have no day-30 year in ICU4C, so both tables
+// carry their 29-day leap year.
+const monthDayLeapMonthShortSearchYears = [
+  1651, 1947, 1966, 1963, 1971, 1960, 1968, 1957, 2014, 1984, 2033, 1890,
+]
+
+const monthDayLeapMonthLongSearchYears = [
+  1651, 1765, 1955, 1944, 1952, 1941, 1938, 1718, 2014, 1984, 2034, 1890,
+]
+
 const commonScrapedCalendarConfig: IntlScrapedCalendarConfig = {
   leapMonthMeta: 13,
   monthDayLeapMonthMaxDays,
@@ -42,35 +54,11 @@ function getChineseDangiMonthDaySearchStartYear(
   isLeapMonth: boolean,
   day: number,
 ): number {
-  if (isLeapMonth) {
-    switch (monthCodeNumber) {
-      case 1:
-        // ICU4C has no M01L day-30 year; this is a 29-day leap month year.
-        return 1651
-      case 2:
-        return day < 30 ? 1947 : 1765
-      case 3:
-        return day < 30 ? 1966 : 1955
-      case 4:
-        return day < 30 ? 1963 : 1944
-      case 5:
-        return day < 30 ? 1971 : 1952
-      case 6:
-        return day < 30 ? 1960 : 1941
-      case 7:
-        return day < 30 ? 1968 : 1938
-      case 8:
-        return day < 30 ? 1957 : 1718
-      case 9:
-        return 2014
-      case 10:
-        return 1984
-      case 11:
-        return day < 29 ? 2033 : 2034
-      case 12:
-        // ICU4C has no M12L day-30 year; this is a 29-day leap month year.
-        return 1890
-    }
+  if (!isLeapMonth) {
+    return 1972
   }
-  return 1972
+  if (day >= 30 || (monthCodeNumber === 11 && day >= 29)) {
+    return monthDayLeapMonthLongSearchYears[monthCodeNumber - 1] ?? 1972
+  }
+  return monthDayLeapMonthShortSearchYears[monthCodeNumber - 1] ?? 1972
 }
